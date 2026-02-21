@@ -1,61 +1,71 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-function CreatePost({ posts, setPosts }) {
-  const [name, setName] = useState("");
+function Createpost({ posts, setPosts, loggedInUser }) {
+  const navigate = useNavigate();
+  const [pokemonName, setPokemonName] = useState("");
   const [type, setType] = useState("");
   const [location, setLocation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
 
-  const navigate = useNavigate();
+const handleSubmit = (e) => {
+  e.preventDefault();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  if (!loggedInUser) {
+    alert("Please login first!");
+    navigate("/login");
+    return;
+  }
 
-    const newPost = { id: Date.now(), name, type, location, imageUrl };
-
-    setPosts([...posts, newPost]);
-
-    navigate("/");
+  const newPost = {
+    id: posts.length + 1,
+    username: loggedInUser.username,
+    pokemonName,
+    type,
+    location,
+    imageUrl,
   };
 
-  return (
-    <div>
-      <h1>Create a New Post</h1>
+  setPosts([...posts, newPost]);
+  alert("Mock post created!");
+  navigate("/");
+};
 
+  return (
+    <div style={{ padding: "1rem" }}>
+      <h1>Create Post</h1>
       <form onSubmit={handleSubmit}>
         <input
           type="text"
           placeholder="Pokemon Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          value={pokemonName}
+          onChange={(e) => setPokemonName(e.target.value)}
+          required
         /><br /><br />
-
         <input
           type="text"
           placeholder="Type"
           value={type}
           onChange={(e) => setType(e.target.value)}
+          required
         /><br /><br />
-
         <input
           type="text"
-          placeholder="Location Found"
+          placeholder="Location"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
+          required
         /><br /><br />
-
         <input
           type="text"
-          placeholder="Image URL"
+          placeholder="Image URL (optional)"
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         /><br /><br />
-
         <button type="submit">Post</button>
       </form>
     </div>
   );
 }
 
-export default CreatePost;
+export default Createpost;
